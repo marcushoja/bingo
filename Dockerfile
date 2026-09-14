@@ -44,6 +44,28 @@ RUN node -e " \
     } \
 "
 
+#umami
+RUN node -e ' \
+    const fs = require("fs"); \
+    const file = "index.html"; \
+    let html = fs.readFileSync(file, "utf8"); \
+    const snippet = ` \
+    <script> \
+    function rewritePath(type, payload) { \
+        if (!payload.url) return payload; \
+        const subdomain = window.location.hostname.split(".")[0]; \
+        const parsedUrl = new URL(payload.url, window.location.origin); \
+        const url = \`\${parsedUrl.pathname}\${parsedUrl.search}\${parsedUrl.hash}\`; \
+        return { ...payload, url: \`/SUB_\${subdomain}\${url}\` }; \
+    } \
+    </script> \
+    <script defer src="https://cloud.umami.is/script.js" \
+    data-website-id="7e598bc3-35ce-47ff-9b6c-ee9af5fa8054" \
+    data-before-send="rewritePath"></script>`; \
+    html = html.replace("</head>", snippet + "</head>"); \
+    fs.writeFileSync(file, html); \
+'
+
 # 5. App kompilieren
 RUN npm run build
 
