@@ -1,7 +1,7 @@
 # ==========================================
 # STAGE 1: Build & Auto-Parse
 # ==========================================
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
@@ -72,7 +72,7 @@ RUN npm run build
 # ==========================================
 # STAGE 2: Serve (Lightweight Nginx)
 # ==========================================
-FROM nginx:alpine
+FROM nginx:alpine3.24
 COPY --from=builder /app/frontend/dist /usr/share/nginx/html
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
